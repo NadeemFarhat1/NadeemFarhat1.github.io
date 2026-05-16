@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<title>مستودع المواد — رضوان</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body { background: #0a1628; color: #fff; font-family: 'Segoe UI', Tahoma, Arial, sans-serif; direction: rtl; min-height: 100vh; }
+  .top-credit { background: #060f1e; text-align: center; padding: 5px 10px; font-size: 10px; color: #3a5a8a; border-bottom: 1px solid #0f2040; }
+  .header { background: #0d1e3a; padding: 14px 16px; border-bottom: 1px solid #1a3a6b; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 10; }
+  .header h1 { font-size: 15px; font-weight: 700; color: #fff; }
+  .header span { font-size: 11px; color: #6b8cb8; }
+  .nav { display: flex; background: #0d1e3a; border-bottom: 1px solid #1a3a6b; position: sticky; top: 49px; z-index: 10; }
+  .nav button { flex: 1; padding: 9px 2px 7px; border: none; background: transparent; color: #6b8cb8; font-size: 10px; cursor: pointer; border-bottom: 2px solid transparent; font-family: inherit; transition: color 0.2s; }
+  .nav button.active { color: #4a9eff; border-bottom: 2px solid #4a9eff; }
+  .page { display: none; padding: 12px; padding-bottom: 30px; }
+  .page.active { display: block; }
+  .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px; }
+  .stat-card { background: #0d1e3a; border: 1px solid #1a3a6b; border-radius: 10px; padding: 12px; }
+  .stat-card .label { font-size: 11px; color: #6b8cb8; margin-bottom: 4px; }
+  .stat-card .value { font-size: 17px; font-weight: 700; color: #4a9eff; word-break: break-all; }
+  .stat-card .sub { font-size: 10px; color: #6b8cb8; margin-top: 2px; }
+  .section-title { font-size: 13px; font-weight: 600; color: #fff; margin: 14px 0 8px; }
+  .material-card { background: #0d1e3a; border: 1px solid #1a3a6b; border-radius: 10px; padding: 12px; margin-bottom: 8px; }
+  .mat-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .mat-name { font-size: 13px; font-weight: 600; color: #fff; }
+  .mat-stock { font-size: 11px; color: #6b8cb8; background: #1a3a6b; padding: 3px 8px; border-radius: 20px; }
+  .mat-stock.low { color: #ff6b6b; background: #3a1a1a; }
+  .mat-stock.empty { color: #555; background: #1a1a2a; }
+  .mat-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .mat-stat { text-align: center; }
+  .mat-stat .ms-label { font-size: 10px; color: #6b8cb8; }
+  .mat-stat .ms-val { font-size: 12px; font-weight: 600; color: #4a9eff; }
+  .form-group { margin-bottom: 12px; }
+  .form-group label { display: block; font-size: 12px; color: #6b8cb8; margin-bottom: 5px; }
+  .form-group select, .form-group input { width: 100%; background: #0d1e3a; border: 1px solid #1a3a6b; border-radius: 8px; padding: 11px 12px; color: #fff; font-size: 15px; font-family: inherit; outline: none; }
+  .form-group select:focus, .form-group input:focus { border-color: #4a9eff; }
+  .form-group select option { background: #0d1e3a; }
+  .form-group .hint { font-size: 10px; color: #4a7aaa; margin-top: 4px; }
+  .btn-primary { width: 100%; background: #4a9eff; border: none; border-radius: 8px; padding: 13px; color: #fff; font-size: 15px; font-weight: 600; cursor: pointer; font-family: inherit; margin-top: 4px; }
+  .btn-primary:active { background: #2a7edf; }
+  .shipping-divider { border: none; border-top: 1px dashed #1a3a6b; margin: 4px 0 12px; }
+  .month-filter { display: flex; gap: 6px; margin-bottom: 12px; overflow-x: auto; padding-bottom: 4px; }
+  .month-btn { padding: 6px 14px; border-radius: 20px; border: 1px solid #1a3a6b; background: transparent; color: #6b8cb8; font-size: 11px; cursor: pointer; white-space: nowrap; font-family: inherit; }
+  .month-btn.active { background: #4a9eff; border-color: #4a9eff; color: #fff; }
+  .empty-state { text-align: center; padding: 40px 20px; color: #6b8cb8; font-size: 13px; }
+  .sale-card { background: #0d1e3a; border: 1px solid #1a3a6b; border-radius: 10px; margin-bottom: 8px; overflow: hidden; }
+  .sale-main { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; }
+  .si-name { font-size: 13px; font-weight: 600; color: #fff; }
+  .si-date { font-size: 11px; color: #6b8cb8; margin-top: 2px; }
+  .si-customer { font-size: 11px; color: #4a9eff; margin-top: 1px; }
+  .si-shipping { font-size: 11px; color: #ffb84a; margin-top: 1px; }
+  .si-amount { text-align: left; min-width: 90px; }
+  .si-total { font-size: 13px; font-weight: 600; color: #fff; }
+  .si-profit { font-size: 11px; color: #4cff9f; }
+  .sale-actions { display: flex; border-top: 1px solid #1a3a6b; }
+  .sale-actions button { flex: 1; padding: 9px; border: none; background: transparent; font-size: 12px; cursor: pointer; font-family: inherit; display: flex; align-items: center; justify-content: center; gap: 4px; }
+  .btn-edit { color: #4a9eff; border-left: 1px solid #1a3a6b; }
+  .btn-del { color: #ff6b6b; }
+  .stock-card { background: #0d1e3a; border: 1px solid #1a3a6b; border-radius: 10px; padding: 12px; margin-bottom: 8px; }
+  .stock-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+  .stock-name { font-size: 13px; font-weight: 600; color: #fff; }
+  .stock-bar-bg { background: #1a3a6b; border-radius: 4px; height: 6px; margin-bottom: 8px; }
+  .stock-bar { background: #4a9eff; border-radius: 4px; height: 6px; transition: width 0.4s; }
+  .stock-bar.low { background: #ff6b6b; }
+  .stock-edit { display: flex; gap: 6px; align-items: center; }
+  .stock-edit input { flex: 1; background: #132040; border: 1px solid #1a3a6b; border-radius: 6px; padding: 8px 10px; color: #fff; font-size: 14px; font-family: inherit; outline: none; }
+  .stock-edit button { background: #4a9eff; border: none; border-radius: 6px; padding: 8px 16px; color: #fff; font-size: 13px; cursor: pointer; font-family: inherit; font-weight: 600; }
+  .close-batch-btn { width: 100%; background: transparent; border: 2px solid #ff6b6b; border-radius: 10px; padding: 13px; color: #ff6b6b; font-size: 14px; font-weight: 600; cursor: pointer; font-family: inherit; margin-top: 18px; display: flex; align-items: center; justify-content: center; gap: 8px; }
+  .close-batch-btn:active { background: #3a1a1a; }
+  .batch-card { background: #0d1e3a; border: 1px solid #1a3a6b; border-radius: 10px; margin-bottom: 10px; overflow: hidden; }
+  .batch-header { padding: 12px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
+  .batch-header:active { background: #132040; }
+  .batch-title { font-size: 13px; font-weight: 600; color: #fff; }
+  .batch-date { font-size: 11px; color: #6b8cb8; margin-top: 2px; }
+  .batch-total { text-align: left; }
+  .bt-val { font-size: 14px; font-weight: 700; color: #4a9eff; }
+  .bt-profit { font-size: 11px; color: #4cff9f; }
+  .batch-body { display: none; border-top: 1px solid #1a3a6b; padding: 10px 12px; }
+  .batch-body.open { display: block; }
+  .batch-mat-row { display: flex; justify-content: space-between; padding: 5px 0; border-bottom: 1px solid #132040; font-size: 12px; }
+  .batch-mat-row:last-child { border-bottom: none; }
+  .batch-mat-name { color: #ccc; }
+  .batch-mat-vals { text-align: left; color: #4a9eff; }
+  .batch-num { font-size: 11px; background: #1a3a6b; color: #4a9eff; padding: 2px 8px; border-radius: 20px; display: inline-block; margin-bottom: 2px; }
+  /* رسالة الترحيب */
+  .overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.88); z-index: 500; align-items: center; justify-content: center; padding: 24px; }
+  .overlay.open { display: flex; }
+  .welcome-box { background: linear-gradient(145deg, #0d1e3a 0%, #0a2850 100%); border: 1px solid #2a5a9a; border-radius: 20px; padding: 32px 24px; width: 100%; max-width: 320px; text-align: center; }
+  .welcome-icon { font-size: 44px; margin-bottom: 16px; }
+  .welcome-title { font-size: 19px; font-weight: 700; color: #fff; margin-bottom: 10px; line-height: 1.6; }
+  .welcome-sub { font-size: 15px; color: #4cff9f; margin-bottom: 26px; font-weight: 500; }
+  .welcome-btn { background: #4a9eff; border: none; border-radius: 10px; padding: 13px 36px; color: #fff; font-size: 15px; font-weight: 600; cursor: pointer; font-family: inherit; }
+  /* مودال تعديل وتأكيد */
+  .modal-box { background: #0d1e3a; border: 1px solid #1a3a6b; border-radius: 14px; padding: 16px; width: 100%; max-width: 360px; max-height: 90vh; overflow-y: auto; }
+  .modal-title { font-size: 14px; font-weight: 600; color: #fff; margin-bottom: 14px; }
+  .modal-actions { display: flex; gap: 8px; margin-top: 14px; }
+  .btn-cancel { flex: 1; background: transparent; border: 1px solid #1a3a6b; border-radius: 8px; padding: 10px; color: #6b8cb8; font-size: 13px; cursor: pointer; font-family: inherit; }
+  .btn-save { flex: 2; background: #4a9eff; border: none; border-radius: 8px; padding: 10px; color: #fff; font-size: 13px; font-weight: 600; cursor: pointer; font-family: inherit; }
+  .confirm-box { background: #0d1e3a; border: 1px solid #1a3a6b; border-radius: 14px; padding: 22px; width: 100%; max-width: 310px; text-align: center; }
+  .confirm-ttl { font-size: 15px; font-weight: 600; margin-bottom: 10px; }
+  .confirm-box p { font-size: 12px; color: #8ba0bc; margin-bottom: 18px; line-height: 1.7; white-space: pre-line; }
+  .confirm-actions { display: flex; gap: 8px; }
+  .btn-red { flex: 1; background: #ff6b6b; border: none; border-radius: 8px; padding: 11px; color: #fff; font-size: 13px; font-weight: 600; cursor: pointer; font-family: inherit; }
+  .btn-green { flex: 1; background: #4cff9f; border: none; border-radius: 8px; padding: 11px; color: #0a1628; font-size: 13px; font-weight: 600; cursor: pointer; font-family: inherit; }
+  .btn-grey { flex: 1; background: transparent; border: 1px solid #1a3a6b; border-radius: 8px; padding: 11px; color: #6b8cb8; font-size: 13px; cursor: pointer; font-family: inherit; }
+  /* Toast */
+  .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: #4cff9f; color: #0a1628; padding: 11px 22px; border-radius: 22px; font-size: 13px; font-weight: 600; display: none; z-index: 999; white-space: nowrap; box-shadow: 0 4px 20px rgba(0,0,0,0.4); }
+</style>
+</head>
+<body>
+
+<div class="top-credit">تم تصميم الموقع من قبل المهندس نديم رضوان فرحات</div>
+
+<div class="header">
+  <h1>🏭 مستودع المواد</h1>
+  <span id="current-date"></span>
+</div>
+
+<div class="nav">
+  <button class="active" onclick="showPage('home')">🏠<br>الرئيسية</button>
+  <button onclick="showPage('sell')">➕<br>تسجيل بيع</button>
+  <button onclick="showPage('sales')">📋<br>المبيعات</button>
+  <button onclick="showPage('stock')">📦<br>المخزون</button>
+  <button onclick="showPage('archive')">🗂️<br>الأرشيف</button>
+</div>
+
+<!-- الرئيسية -->
+<div class="page active" id="page-home">
+  <div class="stats-grid">
+    <div class="stat-card"><div class="label">مبيعات هذا الشهر</div><div class="value" id="s-msales">$0.00</div><div class="sub">دولار $</div></div>
+    <div class="stat-card"><div class="label">ربح هذا الشهر</div><div class="value" id="s-mprofit" style="color:#4cff9f">$0.00</div><div class="sub">بعد خصم الشحن</div></div>
+    <div class="stat-card"><div class="label">مبيعات اليوم</div><div class="value" id="s-tsales">$0.00</div><div class="sub">دولار $</div></div>
+    <div class="stat-card"><div class="label">عدد مبيعات الشهر</div><div class="value" id="s-count">0</div><div class="sub">عملية</div></div>
+  </div>
+  <div class="section-title">المواد والمخزون الحالي</div>
+  <div id="home-materials"></div>
+</div>
+
+<!-- تسجيل بيع -->
+<div class="page" id="page-sell">
+  <div class="section-title">تسجيل عملية بيع جديدة</div>
+  <div class="form-group"><label>المادة</label>
+    <select id="sell-mat">
+      <option>فايبر غلاس</option>
+      <option>براميل ريزين</option>
+      <option>أكياس هواء</option>
+      <option>كاتاليست</option>
+    </select>
+  </div>
+  <div class="form-group"><label>الكمية المباعة</label><input type="number" id="sell-qty" placeholder="أدخل الكمية" min="1" inputmode="numeric"/></div>
+  <div class="form-group"><label>سعر البيع (للوحدة) — $</label><input type="number" id="sell-price" placeholder="أدخل سعر البيع" min="0" inputmode="decimal"/></div>
+  <div class="form-group"><label>سعر التكلفة (للوحدة) — $</label><input type="number" id="sell-cost" placeholder="أدخل سعر التكلفة" min="0" inputmode="decimal"/></div>
+  <hr class="shipping-divider"/>
+  <div class="form-group">
+    <label>🚚 أجرة سيارة الشحن — $</label>
+    <input type="number" id="sell-ship" placeholder="0.00 (اختياري)" min="0" inputmode="decimal"/>
+    <div class="hint">تُطرح تلقائياً من الربح الصافي</div>
+  </div>
+  <div class="form-group"><label>اسم الزبون أو الشركة</label><input type="text" id="sell-note" placeholder="أدخل اسم الزبون أو الشركة"/></div>
+  <button class="btn-primary" onclick="addSale()">✓ تسجيل البيع</button>
+</div>
+
+<!-- المبيعات -->
+<div class="page" id="page-sales">
+  <div class="section-title">سجل المبيعات — الدفعة الحالية</div>
+  <div class="month-filter" id="month-filter"></div>
+  <div id="sales-list"></div>
+</div>
+
+<!-- المخزون -->
+<div class="page" id="page-stock">
+  <div class="section-title">إدارة المخزون</div>
+  <div id="stock-list"></div>
+  <button class="close-batch-btn" onclick="openCloseBatch()">🔒 إغلاق الدفعة الحالية وحفظها في الأرشيف</button>
+</div>
+
+<!-- الأرشيف -->
+<div class="page" id="page-archive">
+  <div class="section-title">أرشيف الدفعات المحفوظة</div>
+  <div id="archive-list"></div>
+</div>
+
+<!-- رسالة الترحيب -->
+<div class="overlay" id="ov-welcome">
+  <div class="welcome-box">
+    <div class="welcome-icon">🌟</div>
+    <div class="welcome-title">أهلاً بك من جديد<br>سيّد رضوان</div>
+    <div class="welcome-sub">نرجو لك رزقاً واسعاً</div>
+    <button class="welcome-btn" onclick="closeWelcome()">شكراً، ابدأ</button>
+  </div>
+</div>
+
+<!-- مودال تعديل -->
+<div class="overlay" id="ov-edit">
+  <div class="modal-box">
+    <div class="modal-title">✏️ تعديل عملية البيع</div>
+    <div class="form-group"><label>المادة</label>
+      <select id="e-mat">
+        <option>فايبر غلاس</option>
+        <option>براميل ريزين</option>
+        <option>أكياس هواء</option>
+        <option>كاتاليست</option>
+      </select>
+    </div>
+    <div class="form-group"><label>الكمية</label><input type="number" id="e-qty" min="1" inputmode="numeric"/></div>
+    <div class="form-group"><label>سعر البيع (للوحدة) — $</label><input type="number" id="e-price" min="0" inputmode="decimal"/></div>
+    <div class="form-group"><label>سعر التكلفة (للوحدة) — $</label><input type="number" id="e-cost" min="0" inputmode="decimal"/></div>
+    <hr class="shipping-divider"/>
+    <div class="form-group"><label>🚚 أجرة الشحن — $</label><input type="number" id="e-ship" placeholder="0.00 (اختياري)" min="0" inputmode="decimal"/></div>
+    <div class="form-group"><label>اسم الزبون أو الشركة</label><input type="text" id="e-note"/></div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeOv('ov-edit')">إلغاء</button>
+      <button class="btn-save" onclick="saveEdit()">✓ حفظ</button>
+    </div>
+  </div>
+</div>
+
+<!-- مودال حذف -->
+<div class="overlay" id="ov-del">
+  <div class="confirm-box">
+    <div class="confirm-ttl" style="color:#ff6b6b">🗑️ حذف العملية</div>
+    <p>هل أنت متأكد من حذف هذه العملية؟\nلا يمكن التراجع عن الحذف.</p>
+    <div class="confirm-actions">
+      <button class="btn-grey" onclick="closeOv('ov-del')">إلغاء</button>
+      <button class="btn-red" onclick="confirmDelete()">نعم، احذف</button>
+    </div>
+  </div>
+</div>
+
+<!-- مودال إغلاق الدفعة -->
+<div class="overlay" id="ov-batch">
+  <div class="confirm-box">
+    <div class="confirm-ttl" style="color:#4cff9f">🔒 إغلاق الدفعة</div>
+    <p id="batch-txt"></p>
+    <div class="confirm-actions">
+      <button class="btn-grey" onclick="closeOv('ov-batch')">إلغاء</button>
+      <button class="btn-green" onclick="closeBatch()">نعم، أغلق</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const MAT=['فايبر غلاس','براميل ريزين','أكياس هواء','كاتاليست'];
+const MO=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+
+let D=JSON.parse(localStorage.getItem('rwd')||'{}');
+if(!D.sales)D.sales=[];
+if(!D.stock){D.stock={};MAT.forEach(m=>D.stock[m]=0);}
+if(!D.archive)D.archive=[];
+if(!D.bn)D.bn=1;
+
+let sM=new Date().getMonth(),sY=new Date().getFullYear(),eIdx=-1,dIdx=-1;
+
+const sv=()=>localStorage.setItem('rwd',JSON.stringify(D));
+const $=id=>document.getElementById(id);
+const fmt=n=>'$'+Number(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const fd=iso=>{const d=new Date(iso);return d.getDate()+'/'+(d.getMonth()+1)+'/'+d.getFullYear();};
+const netProfit=s=>s.qty*(s.price-s.cost)-(s.ship||0);
+const openOv=id=>$(id).classList.add('open');
+const closeOv=id=>$(id).classList.remove('open');
+
+// ترحيب
+if(!sessionStorage.getItem('w'))openOv('ov-welcome');
+function closeWelcome(){closeOv('ov-welcome');sessionStorage.setItem('w','1');}
+
+function showPage(n){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));
+  $('page-'+n).classList.add('active');
+  ['home','sell','sales','stock','archive'].forEach((x,i)=>{if(x===n)document.querySelectorAll('.nav button')[i].classList.add('active');});
+  if(n==='home')rHome();
+  if(n==='sales')rSales();
+  if(n==='stock')rStock();
+  if(n==='archive')rArchive();
+}
+
+function rHome(){
+  const now=new Date(),ts=now.toDateString(),mn=now.getMonth(),yr=now.getFullYear();
+  const ms=D.sales.filter(s=>{const d=new Date(s.date);return d.getMonth()===mn&&d.getFullYear()===yr;});
+  const td=D.sales.filter(s=>new Date(s.date).toDateString()===ts);
+  $('s-msales').textContent=fmt(ms.reduce((a,s)=>a+s.qty*s.price,0));
+  $('s-mprofit').textContent=fmt(ms.reduce((a,s)=>a+netProfit(s),0));
+  $('s-tsales').textContent=fmt(td.reduce((a,s)=>a+s.qty*s.price,0));
+  $('s-count').textContent=ms.length;
+  $('home-materials').innerHTML=MAT.map(m=>{
+    const x=ms.filter(s=>s.material===m);
+    const sold=x.reduce((a,s)=>a+s.qty,0),rev=x.reduce((a,s)=>a+s.qty*s.price,0),p=x.reduce((a,s)=>a+netProfit(s),0);
+    const q=D.stock[m]||0,low=q>0&&q<20,empty=q===0;
+    return`<div class="material-card"><div class="mat-header"><span class="mat-name">${m}</span><span class="mat-stock ${low?'low':''} ${empty?'empty':''}">مخزون: ${q}</span></div>
+    <div class="mat-stats">
+      <div class="mat-stat"><div class="ms-label">مباع الشهر</div><div class="ms-val">${sold}</div></div>
+      <div class="mat-stat"><div class="ms-label">إيراد</div><div class="ms-val">${fmt(rev)}</div></div>
+      <div class="mat-stat"><div class="ms-label">ربح صافي</div><div class="ms-val" style="color:#4cff9f">${fmt(p)}</div></div>
+    </div></div>`;
+  }).join('');
+}
+
+function addSale(){
+  const mat=$('sell-mat').value,qty=parseInt($('sell-qty').value),price=parseFloat($('sell-price').value),cost=parseFloat($('sell-cost').value),ship=parseFloat($('sell-ship').value)||0,note=$('sell-note').value.trim();
+  if(!qty||qty<1)return toast('أدخل الكمية');
+  if(!price||price<0)return toast('أدخل سعر البيع');
+  if(isNaN(cost)||cost<0)return toast('أدخل سعر التكلفة');
+  if(qty>(D.stock[mat]||0))return toast('الكمية أكبر من المخزون!');
+  D.sales.push({material:mat,qty,price,cost,ship,note,date:new Date().toISOString()});
+  D.stock[mat]-=qty;
+  sv();
+  ['sell-qty','sell-price','sell-cost','sell-ship','sell-note'].forEach(id=>$(id).value='');
+  toast('✓ تم تسجيل البيع');
+}
+
+function rSales(){
+  const keys=[...new Set(D.sales.map(s=>{const d=new Date(s.date);return d.getFullYear()+'-'+d.getMonth();}))];
+  const ck=new Date().getFullYear()+'-'+new Date().getMonth();
+  if(!keys.includes(ck))keys.unshift(ck);
+  $('month-filter').innerHTML=keys.map(k=>{const[y,m]=k.split('-').map(Number),a=m===sM&&y===sY;return`<button class="month-btn ${a?'active':''}" onclick="selMo(${m},${y})">${MO[m]} ${y}</button>`;}).join('');
+  const fl=D.sales.map((s,i)=>({...s,_i:i})).filter(s=>{const d=new Date(s.date);return d.getMonth()===sM&&d.getFullYear()===sY;}).sort((a,b)=>new Date(b.date)-new Date(a.date));
+  const el=$('sales-list');
+  if(!fl.length){el.innerHTML='<div class="empty-state">لا توجد مبيعات في هذا الشهر</div>';return;}
+  el.innerHTML=fl.map(s=>`<div class="sale-card">
+    <div class="sale-main">
+      <div>
+        <div class="si-name">${s.material} · الكمية: ${s.qty}</div>
+        <div class="si-date">${fd(s.date)}</div>
+        ${s.note?`<div class="si-customer">👤 ${s.note}</div>`:''}
+        ${s.ship?`<div class="si-shipping">🚚 شحن: ${fmt(s.ship)}</div>`:''}
+      </div>
+      <div class="si-amount">
+        <div class="si-total">${fmt(s.qty*s.price)}</div>
+        <div class="si-profit">ربح: ${fmt(netProfit(s))}</div>
+      </div>
+    </div>
+    <div class="sale-actions">
+      <button class="btn-edit" onclick="openEdit(${s._i})">✏️ تعديل</button>
+      <button class="btn-del" onclick="openDel(${s._i})">🗑️ حذف</button>
+    </div>
+  </div>`).join('');
+}
+
+function selMo(m,y){sM=m;sY=y;rSales();}
+
+function openEdit(i){
+  eIdx=i;const s=D.sales[i];
+  $('e-mat').value=s.material;$('e-qty').value=s.qty;$('e-price').value=s.price;
+  $('e-cost').value=s.cost;$('e-ship').value=s.ship||'';$('e-note').value=s.note||'';
+  openOv('ov-edit');
+}
+function saveEdit(){
+  const qty=parseInt($('e-qty').value),price=parseFloat($('e-price').value),cost=parseFloat($('e-cost').value),ship=parseFloat($('e-ship').value)||0,mat=$('e-mat').value,note=$('e-note').value.trim();
+  if(!qty||qty<1)return toast('أدخل الكمية');
+  if(!price||price<0)return toast('أدخل سعر البيع');
+  if(isNaN(cost)||cost<0)return toast('أدخل سعر التكلفة');
+  const old=D.sales[eIdx];
+  D.stock[old.material]+=old.qty;
+  if(qty>(D.stock[mat]||0)){D.stock[old.material]-=old.qty;return toast('الكمية أكبر من المخزون!');}
+  D.stock[mat]-=qty;
+  D.sales[eIdx]={...old,material:mat,qty,price,cost,ship,note};
+  sv();closeOv('ov-edit');rSales();toast('✓ تم حفظ التعديلات');
+}
+
+function openDel(i){dIdx=i;openOv('ov-del');}
+function confirmDelete(){
+  const s=D.sales[dIdx];D.stock[s.material]+=s.qty;D.sales.splice(dIdx,1);
+  sv();closeOv('ov-del');rSales();toast('تم حذف العملية');
+}
+
+function rStock(){
+  $('stock-list').innerHTML=MAT.map(m=>{
+    const q=D.stock[m]||0,pct=Math.min(100,Math.round(q/200*100)),low=q>0&&q<20;
+    return`<div class="stock-card">
+      <div class="stock-row"><span class="stock-name">${m}</span><span style="font-size:19px;font-weight:700;color:${q===0?'#444':low?'#ff6b6b':'#4a9eff'}">${q}</span></div>
+      <div class="stock-bar-bg"><div class="stock-bar ${low?'low':''}" style="width:${pct}%"></div></div>
+      <div class="stock-edit"><input type="number" id="si-${m}" placeholder="أضف كمية" min="1" inputmode="numeric"/><button onclick="addStock('${m}')">إضافة</button></div>
+    </div>`;
+  }).join('');
+}
+function addStock(m){
+  const v=parseInt($('si-'+m).value);
+  if(!v||v<1)return toast('أدخل كمية صحيحة');
+  D.stock[m]=(D.stock[m]||0)+v;sv();toast('✓ تمت الإضافة');rStock();
+}
+
+function openCloseBatch(){
+  const total=D.sales.reduce((a,s)=>a+s.qty*s.price,0),p=D.sales.reduce((a,s)=>a+netProfit(s),0);
+  $('batch-txt').textContent='الدفعة '+D.bn+'\nإجمالي المبيعات: '+fmt(total)+'\nالربح الصافي: '+fmt(p)+'\n\nسيتم حفظها في الأرشيف وتصفير المخزون.';
+  openOv('ov-batch');
+}
+function closeBatch(){
+  if(!D.sales.length){closeOv('ov-batch');return toast('لا توجد مبيعات لحفظها');}
+  D.archive.unshift({num:D.bn,closedAt:new Date().toISOString(),sales:[...D.sales],totalRevenue:D.sales.reduce((a,s)=>a+s.qty*s.price,0),totalProfit:D.sales.reduce((a,s)=>a+netProfit(s),0)});
+  D.sales=[];MAT.forEach(m=>D.stock[m]=0);D.bn++;
+  sv();closeOv('ov-batch');rStock();toast('✓ تم حفظ الدفعة وتصفير المخزون');
+}
+
+function rArchive(){
+  const el=$('archive-list');
+  if(!D.archive.length){el.innerHTML='<div class="empty-state">لا توجد دفعات محفوظة بعد</div>';return;}
+  el.innerHTML=D.archive.map((b,bi)=>{
+    const rows=MAT.map(m=>{
+      const x=b.sales.filter(s=>s.material===m);if(!x.length)return'';
+      const q=x.reduce((a,s)=>a+s.qty,0),r=x.reduce((a,s)=>a+s.qty*s.price,0),p=x.reduce((a,s)=>a+netProfit(s),0);
+      return`<div class="batch-mat-row"><span class="batch-mat-name">${m} (${q} وحدة)</span><span class="batch-mat-vals">${fmt(r)} | ربح: ${fmt(p)}</span></div>`;
+    }).join('');
+    return`<div class="batch-card">
+      <div class="batch-header" onclick="$('batch-body-${bi}').classList.toggle('open')">
+        <div><div class="batch-title"><span class="batch-num">دفعة ${b.num}</span></div><div class="batch-date">أُغلقت: ${fd(b.closedAt)} · ${b.sales.length} عملية</div></div>
+        <div class="batch-total"><div class="bt-val">${fmt(b.totalRevenue)}</div><div class="bt-profit">ربح: ${fmt(b.totalProfit)}</div></div>
+      </div>
+      <div class="batch-body" id="batch-body-${bi}">${rows}</div>
+    </div>`;
+  }).join('');
+}
+
+let toastT;
+function toast(msg){const t=$('toast');t.textContent=msg;t.style.display='block';clearTimeout(toastT);toastT=setTimeout(()=>t.style.display='none',2600);}
+
+$('current-date').textContent=new Date().getDate()+'/'+(new Date().getMonth()+1)+'/'+new Date().getFullYear();
+rHome();
+</script>
+</body>
+</html>
